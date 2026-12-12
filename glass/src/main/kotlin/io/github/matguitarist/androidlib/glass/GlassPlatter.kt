@@ -133,29 +133,50 @@ fun WallpaperCopy(wallpaper: ImageBitmap, wallpaperX: () -> Float, modifier: Mod
     }
 }
 
+/** Curated dark Liquid Glass backdrop palettes with vivid glow pools for edge refraction. */
+enum class GlassBackdropPreset(
+    val id: String,
+    val base: Int,
+    val accentA: Int,
+    val accentB: Int,
+    val accentC: Int,
+    val accentD: Int,
+    val swatchArgb: Long,
+) {
+    Ocean("ocean", 0xFF06101E.toInt(), 0xFF0E6BA8.toInt(), 0xFF00A8C6.toInt(), 0xFF3A2D8F.toInt(), 0xFF144E75.toInt(), 0xFF1898D5),
+    Aurora("aurora", 0xFF051412.toInt(), 0xFF0B8A6A.toInt(), 0xFF1CC5A0.toInt(), 0xFF5D2F9E.toInt(), 0xFF0E5A6A.toInt(), 0xFF1CC5A0),
+    Sunset("sunset", 0xFF160812.toInt(), 0xFFC83E4D.toInt(), 0xFFE8833A.toInt(), 0xFF7B287D.toInt(), 0xFF9E2A5E.toInt(), 0xFFE86A4A),
+    Berry("berry", 0xFF12071A.toInt(), 0xFF9D2C8E.toInt(), 0xFFD9468F.toInt(), 0xFF3E34A8.toInt(), 0xFF6B21A8.toInt(), 0xFFD9468F),
+    Ember("ember", 0xFF150906.toInt(), 0xFFB82E1F.toInt(), 0xFFDE7A1E.toInt(), 0xFF7A1C32.toInt(), 0xFFAD5212.toInt(), 0xFFDE7A1E),
+    Midnight("midnight", 0xFF05070B.toInt(), 0xFF1B3554.toInt(), 0xFF2A2648.toInt(), 0xFF12333D.toInt(), 0xFF16253B.toInt(), 0xFF3B5A7A),
+    ;
+
+    companion object {
+        fun fromId(id: String?): GlassBackdropPreset = entries.firstOrNull { it.id == id } ?: Ocean
+    }
+}
+
 /**
- * Generates a subtle, OLED-friendly dark ambient mesh [ImageBitmap] for apps that don't read the system
- * wallpaper, giving [GlassPlatter] soft light pools to refract along its edges.
+ * Generates a vibrant, dark ambient mesh [ImageBitmap] for apps that don't read the system wallpaper,
+ * giving [GlassPlatter] rich color pools to refract along its edges.
  */
 fun ambientGlassBackdrop(
+    preset: GlassBackdropPreset = GlassBackdropPreset.Ocean,
     width: Int = 512,
     height: Int = 512,
-    base: Int = 0xFF06090F.toInt(),
-    accentA: Int = 0xFF1A3A5C.toInt(),
-    accentB: Int = 0xFF2B2246.toInt(),
-    accentC: Int = 0xFF11353B.toInt(),
 ): ImageBitmap {
     val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val c = AndroidCanvas(bmp)
-    c.drawColor(base)
+    c.drawColor(preset.base)
     val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG)
     fun glow(cx: Float, cy: Float, r: Float, color: Int) {
         paint.shader = RadialGradient(cx * width, cy * height, r * maxOf(width, height), color, 0x00000000, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
     }
-    glow(0.18f, 0.22f, 0.62f, accentA)
-    glow(0.84f, 0.78f, 0.58f, accentB)
-    glow(0.75f, 0.18f, 0.45f, accentC)
+    glow(0.16f, 0.20f, 0.68f, preset.accentA)
+    glow(0.84f, 0.26f, 0.56f, preset.accentB)
+    glow(0.76f, 0.84f, 0.64f, preset.accentC)
+    glow(0.24f, 0.80f, 0.54f, preset.accentD)
     return bmp.asImageBitmap()
 }
 
