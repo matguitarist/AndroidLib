@@ -28,9 +28,9 @@ Shared Android Library modules (Kotlin, Jetpack Compose) used across personal An
   - `ImageLoader` & `RemoteImage`: zero-dependency web image loader (`cacheDir/images` disk cache with LRU trimming, memory `LruCache`, downsampled hardware bitmaps, failure backoff, adaptive-height Compose component).
 
 ## Usage (Gradle composite build)
-In your app's `settings.gradle.kts`:
+In your app's `settings.gradle.kts` (adjust relative path to `android/libraries/AndroidLib`):
 ```kotlin
-includeBuild("../../AndroidLib")
+includeBuild("../../libraries/AndroidLib")
 ```
 In `app/build.gradle.kts` (import only the modules you need):
 ```kotlin
