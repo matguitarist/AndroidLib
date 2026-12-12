@@ -6,6 +6,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -77,7 +79,8 @@ half4 main(float2 coord) {
 }
 """
 
-/** One shader per platter: each holds its own uniforms. */
+/** One shader per platter: each holds its own uniforms (Android 13+ / API 33+). */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 fun lensShader(): RuntimeShader = RuntimeShader(LENS_SKSL)
 
 /** The corner radius the lens follows, in px: the shape's own when it implements [HasCornerRadius], else from its outline. */

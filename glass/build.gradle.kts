@@ -7,7 +7,7 @@ android {
     namespace = "io.github.matguitarist.androidlib.glass"
     compileSdk = 37
     defaultConfig {
-        minSdk = 33
+        minSdk = 24
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

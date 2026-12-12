@@ -1,6 +1,7 @@
 package io.github.matguitarist.androidlib.glass
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import kotlin.math.roundToInt
@@ -37,7 +38,8 @@ object GlassBlur {
     fun of(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap {
         if (source !== wallpaper) {
             val android = wallpaper.asAndroidBitmap()
-            val readable = if (android.config == Bitmap.Config.HARDWARE) android.copy(Bitmap.Config.ARGB_8888, false) else android
+            val isHardware = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && android.config == Bitmap.Config.HARDWARE
+            val readable = if (isHardware) android.copy(Bitmap.Config.ARGB_8888, false) else android
             prepare(wallpaper, readable)
             if (readable !== android) readable.recycle()
         }
@@ -52,7 +54,11 @@ object GlassBlur {
         if (small !== src) small.recycle()
         gaussian(pixels, w, h, sigmaPx / scale)
         val blurredCopy = Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
-        val gpu = blurredCopy.copy(Bitmap.Config.HARDWARE, false)?.also { blurredCopy.recycle() } ?: blurredCopy
+        val gpu = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            blurredCopy.copy(Bitmap.Config.HARDWARE, false)?.also { blurredCopy.recycle() } ?: blurredCopy
+        } else {
+            blurredCopy
+        }
         if (blurred.size >= MAX_CACHE) {
             val oldest = blurred.entries.iterator()
             if (oldest.hasNext()) { oldest.next(); oldest.remove() }

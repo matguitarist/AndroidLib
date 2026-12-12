@@ -1,7 +1,13 @@
 package io.github.matguitarist.androidlib.glass
 
+import android.graphics.Bitmap
 import android.graphics.BitmapShader
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint as AndroidPaint
+import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.os.Build
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,7 +56,7 @@ fun GlassPlatter(
 ) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
-    val glass = frosted && wallpaper != null
+    val glass = frosted && wallpaper != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     val light = LocalTiltLight.current
     val density = LocalDensity.current
     val strength = LocalGlassStrength.current
@@ -125,6 +131,32 @@ fun WallpaperCopy(wallpaper: ImageBitmap, wallpaperX: () -> Float, modifier: Mod
         val crop = wallpaperCrop(IntSize(wallpaper.width, wallpaper.height), IntSize(size.width.toInt(), size.height.toInt()), wallpaperX(), zoom.scale.value)
         drawImage(wallpaper, dstOffset = crop.offset, dstSize = crop.size, filterQuality = FilterQuality.Low)
     }
+}
+
+/**
+ * Generates a subtle, OLED-friendly dark ambient mesh [ImageBitmap] for apps that don't read the system
+ * wallpaper, giving [GlassPlatter] soft light pools to refract along its edges.
+ */
+fun ambientGlassBackdrop(
+    width: Int = 512,
+    height: Int = 512,
+    base: Int = 0xFF06090F.toInt(),
+    accentA: Int = 0xFF1A3A5C.toInt(),
+    accentB: Int = 0xFF2B2246.toInt(),
+    accentC: Int = 0xFF11353B.toInt(),
+): ImageBitmap {
+    val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val c = AndroidCanvas(bmp)
+    c.drawColor(base)
+    val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG)
+    fun glow(cx: Float, cy: Float, r: Float, color: Int) {
+        paint.shader = RadialGradient(cx * width, cy * height, r * maxOf(width, height), color, 0x00000000, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    }
+    glow(0.18f, 0.22f, 0.62f, accentA)
+    glow(0.84f, 0.78f, 0.58f, accentB)
+    glow(0.75f, 0.18f, 0.45f, accentC)
+    return bmp.asImageBitmap()
 }
 
 private fun Color.scaled(scale: Float): Color = copy(alpha = (alpha * scale).coerceAtMost(0.7f))
