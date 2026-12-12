@@ -15,3 +15,7 @@ dependencyResolutionManagement {
 rootProject.name = "AndroidLib"
 include(":shell")
 include(":glass")
+include(":log")
+include(":qr")
+include(":markdown")
+include(":image")

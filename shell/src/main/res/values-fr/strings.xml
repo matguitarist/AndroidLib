@@ -1,0 +1,10 @@
+<resources>
+    <string name="androidlib_language_system">Système</string>
+    <string name="androidlib_language_english">English</string>
+    <string name="androidlib_language_french">Français</string>
+    <string name="androidlib_weekly_backup_title">Sauvegarder chaque semaine</string>
+    <string name="androidlib_weekly_backup_off">Choisissez un dossier pour enregistrer une copie chaque semaine.</string>
+    <string name="androidlib_weekly_backup_on">Enregistre une copie chaque semaine dans « %1$s » et garde les %2$d dernières. Dernière copie : %3$s.</string>
+    <string name="androidlib_weekly_backup_none">aucune encore</string>
+    <string name="androidlib_weekly_backup_failed">Impossible d’écrire dans « %1$s ». Désactivez puis choisissez à nouveau le dossier.</string>
+</resources>

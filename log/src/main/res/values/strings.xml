@@ -1,0 +1,25 @@
+<resources>
+    <string name="androidlib_log_title">Logs</string>
+    <string name="androidlib_log_back">Back</string>
+    <string name="androidlib_log_copy">Copy</string>
+    <string name="androidlib_log_share">Share</string>
+    <string name="androidlib_log_clear">Clear</string>
+    <string name="androidlib_log_delete_all">Delete all</string>
+    <string name="androidlib_log_show_all">Show all</string>
+    <string name="androidlib_log_reset">Reset</string>
+    <string name="androidlib_log_search_hint">Filter logs…</string>
+    <string name="androidlib_log_level_error">Errors</string>
+    <string name="androidlib_log_level_warn">Warnings</string>
+    <string name="androidlib_log_level_info">Info</string>
+    <string name="androidlib_log_level_debug">Debug</string>
+    <string name="androidlib_log_source_all">All sources</string>
+    <string name="androidlib_log_source_picker_title">Filter by source</string>
+    <string name="androidlib_log_fold_repeats">Fold repeats</string>
+    <string name="androidlib_log_hidden_count">%1$d earlier entries hidden</string>
+    <string name="androidlib_log_empty">No log entries.</string>
+    <string name="androidlib_log_empty_filtered">No entries match the current filter.</string>
+    <string name="androidlib_log_share_subject">%1$s diagnostic log</string>
+    <string name="androidlib_log_detail_title">Log entry</string>
+    <string name="androidlib_log_detail_copy">Copy entry</string>
+    <string name="androidlib_log_detail_repeats">Repeated %1$d times</string>
+</resources>

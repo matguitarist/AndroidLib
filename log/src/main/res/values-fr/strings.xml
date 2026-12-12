@@ -1,0 +1,25 @@
+<resources>
+    <string name="androidlib_log_title">Journaux</string>
+    <string name="androidlib_log_back">Retour</string>
+    <string name="androidlib_log_copy">Copier</string>
+    <string name="androidlib_log_share">Partager</string>
+    <string name="androidlib_log_clear">Effacer</string>
+    <string name="androidlib_log_delete_all">Tout supprimer</string>
+    <string name="androidlib_log_show_all">Tout afficher</string>
+    <string name="androidlib_log_reset">Réinitialiser</string>
+    <string name="androidlib_log_search_hint">Filtrer les journaux…</string>
+    <string name="androidlib_log_level_error">Erreurs</string>
+    <string name="androidlib_log_level_warn">Avertissements</string>
+    <string name="androidlib_log_level_info">Info</string>
+    <string name="androidlib_log_level_debug">Débogage</string>
+    <string name="androidlib_log_source_all">Toutes les sources</string>
+    <string name="androidlib_log_source_picker_title">Filtrer par source</string>
+    <string name="androidlib_log_fold_repeats">Regrouper</string>
+    <string name="androidlib_log_hidden_count">%1$d entrées précédentes masquées</string>
+    <string name="androidlib_log_empty">Aucune entrée de journal.</string>
+    <string name="androidlib_log_empty_filtered">Aucune entrée ne correspond au filtre.</string>
+    <string name="androidlib_log_share_subject">Journal de diagnostic %1$s</string>
+    <string name="androidlib_log_detail_title">Entrée de journal</string>
+    <string name="androidlib_log_detail_copy">Copier l’entrée</string>
+    <string name="androidlib_log_detail_repeats">Répétée %1$d fois</string>
+</resources>

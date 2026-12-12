@@ -17,4 +17,4 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and test
-        run: ./gradlew :shell:assembleDebug :glass:assembleDebug :shell:testDebugUnitTest :glass:testDebugUnitTest
+        run: ./gradlew :shell:assembleDebug :glass:assembleDebug :log:assembleDebug :qr:assembleDebug :markdown:assembleDebug :image:assembleDebug :shell:testDebugUnitTest :glass:testDebugUnitTest :log:testDebugUnitTest :qr:testDebugUnitTest :markdown:testDebugUnitTest :image:testDebugUnitTest
