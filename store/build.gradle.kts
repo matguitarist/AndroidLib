@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "io.github.matguitarist.androidlib.store"
-    defaultConfig.minSdk = 26
+    defaultConfig.minSdk = 24
 }
 
 dependencies {

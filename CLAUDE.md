@@ -1,6 +1,6 @@
 # AndroidLib
 
-Shared Android Library modules (`:shell`, `:glass`, `:log`, `:qr`, `:markdown`, `:image`, `:store`, `:download`, `:discovery`) for personal Android apps. Kotlin, Jetpack Compose, compile SDK 37, `minSdk` 26 (24 for `:glass` and `:qr`). README.md says what each one gives and which Mac kit it mirrors.
+Shared Android Library modules (`:shell`, `:glass`, `:log`, `:qr`, `:markdown`, `:image`, `:store`, `:download`, `:discovery`) for personal Android apps. Kotlin, Jetpack Compose, compile SDK 37, `minSdk` 26 (24 for `:glass`, `:qr` and `:store`). README.md says what each one gives and which Mac kit it mirrors.
 
 @~/.claude/project-layout.md
 

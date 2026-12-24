@@ -39,7 +39,7 @@ Shared Android Library modules (Kotlin, Jetpack Compose) used across personal An
 - `:image` (`io.github.matguitarist.androidlib.image`, `minSdk = 26`):
   - `ImageLoader` & `RemoteImage`: zero-dependency web image loader (`cacheDir/images` disk cache with LRU trimming, memory `LruCache`, upright downsampled hardware bitmaps, failure backoff, adaptive-height Compose component).
   - `Pictures`, `PictureStyle`: a picked or shared photo as an app keeps it: upright, long side 1600, JPEG, WebP or PNG, without its place and time.
-- `:store` (`io.github.matguitarist.androidlib.store`, `minSdk = 26`):
+- `:store` (`io.github.matguitarist.androidlib.store`, `minSdk = 24`):
   - `SecretStore`: tokens and passwords encrypted with an Android Keystore key. `InMemorySecrets` for tests, both `Secrets`.
   - `File.writeAtomically`, `writeTextAtomically`: the whole file or the old one, never half.
 - `:download` (`io.github.matguitarist.androidlib.download`, `minSdk = 26`):
