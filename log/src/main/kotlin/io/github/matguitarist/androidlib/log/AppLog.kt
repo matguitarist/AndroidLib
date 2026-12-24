@@ -11,22 +11,29 @@ import java.io.File
 object AppLog {
     @Volatile
     private var store: LogStore = LogStore()
+    private var isInitialized = false
 
     val entries: StateFlow<List<LogEntry>> get() = store.entries
 
     /**
      * Initializes file-backed logging under [context].filesDir/logs.
      * Pass [logcatTag] to mirror every entry to Android Logcat as well.
+     * What was logged before is kept. Calling it again returns the same store.
      */
+    @Synchronized
     fun init(
         context: Context,
         installCrashHandler: Boolean = true,
         logcatTag: String? = null,
     ): LogStore {
+        if (isInitialized) return store
         val dir = File(context.applicationContext.filesDir, "logs")
         val next = LogStore(directory = dir, logcatTag = logcatTag)
         if (installCrashHandler) next.installCrashHandler()
+        val earlier = store.entries.value
         store = next
+        next.add(earlier)
+        isInitialized = true
         return next
     }
 

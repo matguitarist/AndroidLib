@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
@@ -62,7 +68,7 @@ fun MarkdownBody(
                         text = styled,
                         style = style,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
                     )
                 }
 
@@ -102,6 +108,34 @@ fun MarkdownBody(
                         }
                     }
                 }
+
+                is MarkdownBlock.RichList -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        block.items.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = (20 * item.depth.coerceAtMost(5)).dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = marker(item),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.widthIn(min = if (item.number != null) 20.dp else 0.dp),
+                                )
+                                Text(
+                                    text = inline(item.text),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is MarkdownBlock.Table -> MarkdownTable(block)
 
                 is MarkdownBlock.Quote -> {
                     Row(
@@ -165,3 +199,54 @@ fun MarkdownBody(
         }
     }
 }
+
+private fun marker(item: MarkdownBlock.ListItem): String {
+    val number = item.number
+    return when {
+        item.checked == true -> "☑"
+        item.checked == false -> "☐"
+        number != null -> "$number."
+        item.depth % 2 == 0 -> "•"
+        else -> "◦"
+    }
+}
+
+@Composable
+private fun inline(text: String): AnnotatedString {
+    val link = MaterialTheme.colorScheme.primary
+    val code = MaterialTheme.colorScheme.surfaceContainerHigh
+    return remember(text, link, code) { InlineMarkdown.annotate(text, link, code) }
+}
+
+/** Up to three columns share the width; more scroll sideways, each wide enough to read. */
+@Composable
+private fun MarkdownTable(table: MarkdownBlock.Table) {
+    val scrolls = table.header.size > 3
+    Column(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
+        (listOf(table.header) + table.rows).forEachIndexed { index, cells ->
+            if (index > 0) {
+                val rule = if (scrolls) Modifier.width((COLUMN_WIDTH * cells.size).dp) else Modifier
+                HorizontalDivider(rule, color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            Row(if (scrolls) Modifier else Modifier.fillMaxWidth()) {
+                cells.forEachIndexed { column, cell ->
+                    Text(
+                        text = inline(cell),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (index == 0) FontWeight.SemiBold else null,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = when (table.alignments[column]) {
+                            MarkdownBlock.ColumnAlignment.Start -> TextAlign.Start
+                            MarkdownBlock.ColumnAlignment.Center -> TextAlign.Center
+                            MarkdownBlock.ColumnAlignment.End -> TextAlign.End
+                        },
+                        modifier = (if (scrolls) Modifier.width(COLUMN_WIDTH.dp) else Modifier.weight(1f))
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val COLUMN_WIDTH = 140

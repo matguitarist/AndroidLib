@@ -28,6 +28,22 @@ class ImageLoaderTest {
     }
 
     @Test
+    fun shrinksVeryTallPicturesPastTheirWidth() {
+        assertEquals(1, ImageLoader.computeSampleSize(1080, 2000, 1024))
+        assertEquals(4, ImageLoader.computeSampleSize(1080, 30_000, 1024))
+        assertEquals(4, ImageLoader.computeSampleSize(8000, 8000, 2048).also { sample -> assertTrue(8000L / sample * (8000 / sample) <= 12_000_000) })
+    }
+
+    @Test
+    fun fitsTheLongSideWithoutEnlarging() {
+        assertEquals(1600 to 1200, Pictures.fit(4000, 3000, 1600))
+        assertEquals(1200 to 1600, Pictures.fit(3000, 4000, 1600))
+        assertEquals(800 to 600, Pictures.fit(800, 600, 1600))
+        assertEquals(1600 to 1, Pictures.fit(100_000, 3, 1600))
+        assertEquals(4000 to 3000, Pictures.fit(4000, 3000, null))
+    }
+
+    @Test
     fun trimsOldestFilesWhenOverLimit() {
         val dir = tmp.newFolder("images")
         val old = File(dir, "old").apply { writeBytes(ByteArray(100)); setLastModified(1000L) }

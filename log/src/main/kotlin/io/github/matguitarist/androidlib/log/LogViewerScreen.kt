@@ -14,11 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -39,12 +40,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -56,10 +61,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 private val chipOrder = listOf(LogLevel.Error, LogLevel.Warn, LogLevel.Info, LogLevel.Debug)
 
+/** Keeps the filter when the phone turns. */
+private val filterSaver = listSaver<LogFilter, Any?>(
+    save = { filter -> listOf(filter.levels.joinToString("") { it.code.toString() }, filter.source, filter.query, filter.collapseRepeats) },
+    restore = { saved ->
+        LogFilter(
+            levels = (saved[0] as String).mapNotNull(LogLevel::fromCode).toSet(),
+            source = saved[1] as String?,
+            query = saved[2] as String,
+            collapseRepeats = saved[3] as Boolean,
+        )
+    },
+)
+
 /**
  * Reusable LogKit-style Material 3 diagnostic log viewer for any app using [LogStore] / [AppLog].
  * Supports per-level toggle chips with counts, problem-source chips, source picker, accent-insensitive
  * search, consecutive repeat folding (`×N`), non-destructive clear, entry inspection, copy, and share.
+ * New entries scroll into view while the list is at its end; scrolled up to read, it stays put.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,8 +92,9 @@ fun LogViewerScreen(
     extraReportFields: Map<String, String> = emptyMap(),
 ) {
     val rawEntries by store.entries.collectAsStateWithLifecycle()
-    var filter by remember { mutableStateOf(LogFilter.DEFAULT) }
-    var clearMark by remember { mutableStateOf<ClearMark?>(null) }
+    var filter by rememberSaveable(stateSaver = filterSaver) { mutableStateOf(LogFilter.DEFAULT) }
+    var clearedThrough by rememberSaveable { mutableStateOf<Long?>(null) }
+    val clearMark = remember(clearedThrough) { clearedThrough?.let { ClearMark(it) } }
     var showSourceSheet by remember { mutableStateOf(false) }
     var selectedEntry by remember { mutableStateOf<LogEntry?>(null) }
 
@@ -84,8 +104,16 @@ fun LogViewerScreen(
     val shown = remember(activeEntries, filter) { filter.apply(activeEntries) }
 
     val listState = rememberLazyListState()
-    LaunchedEffect(shown.size) {
-        if (shown.isNotEmpty()) listState.scrollToItem(shown.lastIndex)
+    var follows by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        // Judged when a scroll ends, not when an entry arrives: the new one is always past the end.
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            if (!scrolling) follows = !listState.canScrollForward
+        }
+    }
+    // The last entry, not the count: a full buffer drops one for each it takes, and its count stays the same.
+    LaunchedEffect(shown.lastOrNull()?.id, filter) {
+        if (follows && shown.isNotEmpty()) listState.scrollToItem(shown.lastIndex)
     }
 
     val context = LocalContext.current
@@ -125,7 +153,7 @@ fun LogViewerScreen(
                     TextButton(
                         onClick = {
                             val lastId = rawEntries.lastOrNull()?.id
-                            if (lastId != null) clearMark = ClearMark(lastId)
+                            if (lastId != null) clearedThrough = lastId
                         },
                         enabled = activeEntries.isNotEmpty(),
                     ) {
@@ -243,15 +271,15 @@ fun LogViewerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.androidlib_log_hidden_count, hiddenCount),
+                            text = pluralStringResource(R.plurals.androidlib_log_hidden_count, hiddenCount, hiddenCount),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { clearMark = null }) {
+                        TextButton(onClick = { clearedThrough = null }) {
                             Text(stringResource(R.string.androidlib_log_show_all))
                         }
                         TextButton(onClick = {
-                            clearMark = null
+                            clearedThrough = null
                             store.clear()
                         }) {
                             Text(stringResource(R.string.androidlib_log_delete_all))
@@ -291,10 +319,8 @@ fun LogViewerScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    itemsIndexed(
-                        items = shown,
-                        key = { index, e -> "${e.id}_${e.timestampMillis}_$index" },
-                    ) { _, entry ->
+                    // Ids only: with the position in the key, a full buffer would renumber, and move, every row.
+                    items(items = shown, key = { it.id }) { entry ->
                         LogRow(entry = entry, onClick = { selectedEntry = entry })
                     }
                 }
@@ -310,6 +336,7 @@ fun LogViewerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(bottom = 24.dp),
             ) {
                 Text(
@@ -363,6 +390,7 @@ fun LogViewerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 8.dp)
                     .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -372,7 +400,7 @@ fun LogViewerScreen(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "${entry.shortTime()} · ${entry.level.name} · ${entry.tag}",
+                    text = "${entry.shortTime()} · ${levelLabel(entry.level)} · ${entry.tag}",
                     style = MaterialTheme.typography.labelMedium,
                     color = levelColor(entry.level),
                 )
@@ -433,6 +461,8 @@ private fun LogRow(entry: LogEntry, onClick: () -> Unit) {
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 8, // the whole message is a tap away
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (entry.repeats > 1) {

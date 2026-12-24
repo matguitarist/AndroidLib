@@ -33,9 +33,8 @@ data class LogEntry(
     /** Formats as a single-line plain-text entry suitable for disk and diagnostic reports. */
     fun format(zone: ZoneId = ZoneId.systemDefault()): String {
         val stamp = FORMATTER.format(Instant.ofEpochMilli(timestampMillis).atZone(zone))
-        val clean = message.replace('\r', ' ').replace('\n', ' ')
         val suffix = if (repeats > 1) " (×$repeats)" else ""
-        return "$stamp ${level.code}/$tag: $clean$suffix"
+        return "$stamp ${level.code}/${oneLine(tag)}: ${oneLine(message)}$suffix"
     }
 
     /** Short wall-clock time (HH:mm:ss.SSS) for compact on-screen rows. */
@@ -45,7 +44,12 @@ data class LogEntry(
     companion object {
         private val FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
         private val SHORT_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
-        private val LINE = Regex("""^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) ([DIWE])/([^:]+): (.*)$""")
+        private val LINE = Regex("""^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) ([DIWE])/(.+?): (.*)$""")
+
+        /** Every character that ends a line for a reader or for [LINE]'s dots. */
+        private val LINE_BREAK = Regex("""[\r\n\x{85}\x{2028}\x{2029}]""")
+
+        private fun oneLine(text: String): String = LINE_BREAK.replace(text, " ")
 
         /** Parses a line produced by [format], or returns null for unrecognized lines. */
         fun parse(line: String, zone: ZoneId = ZoneId.systemDefault()): LogEntry? {

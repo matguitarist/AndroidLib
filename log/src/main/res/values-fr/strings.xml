@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="androidlib_log_title">Journaux</string>
     <string name="androidlib_log_back">Retour</string>
     <string name="androidlib_log_copy">Copier</string>
@@ -15,11 +15,15 @@
     <string name="androidlib_log_source_all">Toutes les sources</string>
     <string name="androidlib_log_source_picker_title">Filtrer par source</string>
     <string name="androidlib_log_fold_repeats">Regrouper</string>
-    <string name="androidlib_log_hidden_count">%1$d entrées précédentes masquées</string>
+    <plurals name="androidlib_log_hidden_count">
+        <item quantity="one">%1$d entrée précédente masquée</item>
+        <item quantity="many">%1$d d’entrées précédentes masquées</item>
+        <item quantity="other">%1$d entrées précédentes masquées</item>
+    </plurals>
     <string name="androidlib_log_empty">Aucune entrée de journal.</string>
     <string name="androidlib_log_empty_filtered">Aucune entrée ne correspond au filtre.</string>
     <string name="androidlib_log_share_subject">Journal de diagnostic %1$s</string>
     <string name="androidlib_log_detail_title">Entrée de journal</string>
     <string name="androidlib_log_detail_copy">Copier l’entrée</string>
-    <string name="androidlib_log_detail_repeats">Répétée %1$d fois</string>
+    <string name="androidlib_log_detail_repeats" tools:ignore="PluralsCandidate">Répétée %1$d fois</string>
 </resources>

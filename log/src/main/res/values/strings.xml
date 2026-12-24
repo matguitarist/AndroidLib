@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="androidlib_log_title">Logs</string>
     <string name="androidlib_log_back">Back</string>
     <string name="androidlib_log_copy">Copy</string>
@@ -15,11 +15,14 @@
     <string name="androidlib_log_source_all">All sources</string>
     <string name="androidlib_log_source_picker_title">Filter by source</string>
     <string name="androidlib_log_fold_repeats">Fold repeats</string>
-    <string name="androidlib_log_hidden_count">%1$d earlier entries hidden</string>
+    <plurals name="androidlib_log_hidden_count">
+        <item quantity="one">%1$d earlier entry hidden</item>
+        <item quantity="other">%1$d earlier entries hidden</item>
+    </plurals>
     <string name="androidlib_log_empty">No log entries.</string>
     <string name="androidlib_log_empty_filtered">No entries match the current filter.</string>
     <string name="androidlib_log_share_subject">%1$s diagnostic log</string>
     <string name="androidlib_log_detail_title">Log entry</string>
     <string name="androidlib_log_detail_copy">Copy entry</string>
-    <string name="androidlib_log_detail_repeats">Repeated %1$d times</string>
+    <string name="androidlib_log_detail_repeats" tools:ignore="PluralsCandidate">Repeated %1$d times</string>
 </resources>

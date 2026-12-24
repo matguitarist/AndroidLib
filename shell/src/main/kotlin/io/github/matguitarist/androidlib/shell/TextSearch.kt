@@ -11,8 +11,10 @@ object TextSearch {
     private val marks = Regex("\\p{Mn}+")
     private val separators = Regex("[\\s\\p{Punct}]+")
 
+    /** Lowercase without accents, and with ligatures spelled out: "Œuvre" is "oeuvre". */
     fun normalize(text: String): String =
-        marks.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase().trim()
+        marks.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase()
+            .replace("œ", "oe").replace("æ", "ae").trim()
 
     fun matches(label: String, query: String): Boolean {
         val q = normalize(query)

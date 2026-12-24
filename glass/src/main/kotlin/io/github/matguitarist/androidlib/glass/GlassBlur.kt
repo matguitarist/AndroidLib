@@ -13,37 +13,52 @@ import kotlin.math.sqrt
  */
 object GlassBlur {
     private const val MAX_CACHE = 12
+
+    /** One blur at a time. Held for the whole of it, so never taken on the main thread by [cached]. */
+    private val work = Any()
+
+    /** Guards the fields below, only ever for a moment. */
+    private val state = Any()
     private var source: ImageBitmap? = null
     private var half: Bitmap? = null
     private val blurred = LinkedHashMap<Float, Bitmap>(16, 0.75f, true)
 
     /** Readies [wallpaper] for blurring from [pixels], a CPU copy of it, off the main thread. */
-    @Synchronized
     fun prepare(wallpaper: ImageBitmap, pixels: Bitmap) {
-        source = wallpaper
-        blurred.clear()
-        half?.recycle()
-        half = Bitmap.createScaledBitmap(pixels, (pixels.width / 2).coerceAtLeast(1), (pixels.height / 2).coerceAtLeast(1), true)
+        synchronized(work) {
+            val scaled = Bitmap.createScaledBitmap(pixels, (pixels.width / 2).coerceAtLeast(1), (pixels.height / 2).coerceAtLeast(1), true)
+            // A 1 px picture comes back as itself, and its owner may recycle it.
+            val next = if (scaled === pixels) pixels.copy(Bitmap.Config.ARGB_8888, false) else scaled
+            val old = half
+            synchronized(state) {
+                source = wallpaper
+                blurred.clear()
+                half = next
+            }
+            old?.recycle()
+        }
     }
 
     /** Returns an already-blurred copy if cached, without blocking the main thread. */
-    @Synchronized
-    fun cached(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap? = if (source === wallpaper) blurred[sigmaPx] else null
+    fun cached(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap? =
+        synchronized(state) { if (source === wallpaper) blurred[sigmaPx] else null }
 
     /** How much smaller the copy is: a heavier blur hides more downscaling. */
     fun downscale(sigmaPx: Float): Int = (sigmaPx / 2f).roundToInt().coerceIn(2, 4)
 
     /** [wallpaper] blurred with a Gaussian of [sigmaPx] (screen px), at 1/[downscale] size. */
-    @Synchronized
-    fun of(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap {
-        if (source !== wallpaper) {
+    fun of(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap = synchronized(work) {
+        cached(wallpaper, sigmaPx) ?: blur(wallpaper, sigmaPx)
+    }
+
+    private fun blur(wallpaper: ImageBitmap, sigmaPx: Float): Bitmap {
+        if (synchronized(state) { source !== wallpaper }) {
             val android = wallpaper.asAndroidBitmap()
             val isHardware = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && android.config == Bitmap.Config.HARDWARE
             val readable = if (isHardware) android.copy(Bitmap.Config.ARGB_8888, false) else android
             prepare(wallpaper, readable)
             if (readable !== android) readable.recycle()
         }
-        blurred[sigmaPx]?.let { return it }
         val src = half!!
         val scale = downscale(sigmaPx)
         val w = (src.width * 2 / scale).coerceAtLeast(1)
@@ -59,11 +74,13 @@ object GlassBlur {
         } else {
             blurredCopy
         }
-        if (blurred.size >= MAX_CACHE) {
-            val oldest = blurred.entries.iterator()
-            if (oldest.hasNext()) { oldest.next(); oldest.remove() }
+        synchronized(state) {
+            if (blurred.size >= MAX_CACHE) {
+                val oldest = blurred.entries.iterator()
+                if (oldest.hasNext()) { oldest.next(); oldest.remove() }
+            }
+            blurred[sigmaPx] = gpu
         }
-        blurred[sigmaPx] = gpu
         return gpu
     }
 

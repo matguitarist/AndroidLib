@@ -17,6 +17,13 @@ class TextSearchTest {
     }
 
     @Test
+    fun spellsOutLigatures() {
+        assertTrue(TextSearch.matches("Œuvres complètes", "oeuv"))
+        assertTrue(TextSearch.matches("Boeuf", "bœuf"))
+        assertEquals("O", TextSearch.sectionOf("Œuvre"))
+    }
+
+    @Test
     fun sectionOfStripsAccentsAndFallsBackToHash() {
         assertEquals("E", TextSearch.sectionOf("Écouteurs"))
         assertEquals("C", TextSearch.sectionOf("  ça"))
