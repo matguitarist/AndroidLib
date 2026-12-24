@@ -7,7 +7,7 @@ plugins {
 
 subprojects {
     group = "io.github.matguitarist.androidlib"
-    version = "0.2.0"
+    version = "0.2.1"
 
     // What every module shares; a module's own file says its namespace, minSdk and dependencies.
     plugins.withId("com.android.library") {

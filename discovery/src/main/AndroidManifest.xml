@@ -3,6 +3,6 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Some phones drop the announcements unless an app holds the multicast lock. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <!-- Asked at run time, by an app that targets Android 17 or later: see LocalNetworkAccess. -->
+    <!-- Asked at run time on Android 17. Naming it is enough to be held to it, whatever the app targets: see LocalNetworkAccess. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 </manifest>

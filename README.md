@@ -46,7 +46,7 @@ Shared Android Library modules (Kotlin, Jetpack Compose) used across personal An
   - `Download.file`: to disk with progress, retries, resume, and a SHA-256 checked before the file appears. `Download.text` for an API.
   - `GitHubRelease`: latest, by tag or all, its assets and their checksums. `ReleaseVersion`: DownloadKit's comparison.
 - `:discovery` (`io.github.matguitarist.androidlib.discovery`, `minSdk = 26`):
-  - `ServiceDiscovery`: Bonjour services as a `Flow` (`services`) or the first that matches (`first`). `LocalNetworkAccess`: the permission an app targeting Android 17 must ask for.
+  - `ServiceDiscovery`: Bonjour services as a `Flow` (`services`) or the first that matches (`first`). `LocalNetworkAccess`: the permission to ask for on Android 17, whatever the app targets, unless its manifest removes it.
 
 ## Usage (Gradle composite build)
 In your app's `settings.gradle.kts` (adjust relative path to `android/libraries/AndroidLib`):
@@ -55,15 +55,15 @@ includeBuild("../../libraries/AndroidLib")
 ```
 In `app/build.gradle.kts` (import only the modules you need):
 ```kotlin
-implementation("io.github.matguitarist.androidlib:shell:0.2.0")
-implementation("io.github.matguitarist.androidlib:glass:0.2.0")
-implementation("io.github.matguitarist.androidlib:log:0.2.0")
-implementation("io.github.matguitarist.androidlib:qr:0.2.0")
-implementation("io.github.matguitarist.androidlib:markdown:0.2.0")
-implementation("io.github.matguitarist.androidlib:image:0.2.0")
-implementation("io.github.matguitarist.androidlib:store:0.2.0")
-implementation("io.github.matguitarist.androidlib:download:0.2.0")
-implementation("io.github.matguitarist.androidlib:discovery:0.2.0")
+implementation("io.github.matguitarist.androidlib:shell:0.2.1")
+implementation("io.github.matguitarist.androidlib:glass:0.2.1")
+implementation("io.github.matguitarist.androidlib:log:0.2.1")
+implementation("io.github.matguitarist.androidlib:qr:0.2.1")
+implementation("io.github.matguitarist.androidlib:markdown:0.2.1")
+implementation("io.github.matguitarist.androidlib:image:0.2.1")
+implementation("io.github.matguitarist.androidlib:store:0.2.1")
+implementation("io.github.matguitarist.androidlib:download:0.2.1")
+implementation("io.github.matguitarist.androidlib:discovery:0.2.1")
 ```
 
 ## Build & test
